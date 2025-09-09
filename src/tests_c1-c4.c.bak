@@ -1,0 +1,216 @@
+#include "tuple.h"
+#include "claude.h"
+
+typedef struct {
+    tuple_t position;
+    tuple_t velocity;
+} Projectile;
+
+typedef struct {
+    tuple_t gravity;
+    tuple_t wind;
+} Environment;
+
+// void print_ppm(canvas_t *cnvs) {
+//     char* ppm = canvas_to_ppm(cnvs);
+//     if(error_ppm(ppm)) {
+//         return;
+//     }
+//     printf("%s\n", ppm);
+// }
+
+void print_ppm(canvas_t *cnvs) {
+    fprintf(stderr, "print_ppm started\n");
+    char* ppm = canvas_to_ppm(cnvs);
+    fprintf(stderr, "canvas_to_ppm returned: %p\n", ppm);
+    
+    if (ppm == NULL) {
+        fprintf(stderr, "canvas_to_ppm returned NULL\n");
+        return;
+    }
+    if(error_ppm(ppm)) {
+        fprintf(stderr, "error_ppm check failed\n");
+        return;
+    }
+    fprintf(stderr, "About to printf, string length: %zu\n", strlen(ppm));
+    printf("%s\n", ppm);
+    fprintf(stderr, "printf completed\n");
+    free(ppm);
+}
+
+Projectile tick(Environment env, Projectile proj) {
+    Projectile p;
+    p.position = add(proj.position, proj.velocity);
+    p.velocity = add(add(env.gravity, env.wind), proj.velocity);
+    return p;
+}
+
+void c1_launcher() {
+    Projectile cannon = {point(0.0, 1.0, 0.0), mult(norm(vector(1.0, 1.8, 0.0)), 11.25)};
+    Environment earth = {vector(0.0, -0.1, 0.0), vector(-0.01, 0.0, 0.0)};
+
+    cannon.velocity = mult(cannon.velocity, 0.0);
+    
+    while(cannon.position.y >= 0.0){
+        print_tuple(cannon.position);
+        cannon = tick(earth, cannon);
+    }
+}
+
+void c2_ppm_launcher() {
+    int cw = 900;
+    int ch = 550;
+    canvas_t c = canvas(cw, ch);
+    if(error_canvas(&c)) {
+        return;
+    }
+
+    color_t c1 = color(vector(1.0, 0.1, 0.1));
+
+    Projectile cannon = {point(50.0, 500.0, 0.0), mult(norm(vector(1.0, 1.8, 0.4)), 11.25)};
+    Environment earth = {vector(0.0, -0.1, 0.0), vector(0.0, 0.0, 0.0)};
+
+    cannon.velocity = mult(cannon.velocity, 0.5);
+    
+    while(cannon.position.y >= 0.0){
+        // print_tuple(cannon.position);
+        cannon = tick(earth, cannon);
+        write_pixel_xl(&c, (int)cannon.position.x, ch - (int)cannon.position.y, c1, 4);
+    }
+
+    char* ppm = canvas_to_ppm(&c);
+    if(error_ppm(ppm)) {
+        return;
+    }
+
+    printf("%s\n", ppm);
+}
+
+void c4_clock() {
+    int cw = 720;
+    int ch = 720;
+    int r = cw * 3 / 8;
+    canvas_t* cnvs = canvas(cw, ch);
+    if(error_canvas(cnvs)) {
+        return;
+    }
+
+    color_t co = color(point(1.0, 1.0, 1.0));
+    for(int i = 0; i < ch; i++) {
+        for(int j = 0; j < cw; j++) {
+            write_pixel(cnvs, j, i, co);
+        }
+    }
+
+    color_t colr = color(point(0.0, .0, .0));
+    tuple_t twelve = point(.0, .0, 1.0);
+    tuple_t time = twelve;
+    
+    for(int i = 0; i < 24; i++) {
+        time = m_tup_mult(m_roty(-(i * PI / 12)), twelve);
+
+        time.x *= r;
+        time.z *= r;
+        time = add(time, (tuple_t){cw / 2, 0.0, ch / 2});
+        // colr.r += 0.05;
+        // colr.g -= 0.05;
+        // colr.b -= 0.05;
+        if(i < 10) {
+            draw_digit(cnvs, i, time.x, time.z, 2, colr);
+        }
+        if(i >= 10 && i < 20) {
+            draw_digit(cnvs, i / 10, time.x, time.z, 2, colr);
+            draw_digit(cnvs, i % 10, time.x + 15, time.z, 2, colr);
+        }
+        if(i >= 20) {
+            draw_digit(cnvs, i / 10, time.x, time.z, 2, colr);
+            draw_digit(cnvs, i % 10, time.x + 15, time.z, 2, colr);
+        }
+        // write_pixel_xl(&cnvs, time.x, time.z, colr, 20);
+    }
+
+    print_ppm(cnvs);
+}
+
+void c4_tests() {
+    int x = 4;
+    int y = 4;
+    
+    printf("\n--Test 1. Translation--\n");
+    matrix_t* m1 = m_move(5.0, -3.0, 2.0);
+    tuple_t t1 = vector(-3.0, 4.0, 5.0);
+    m1 = m_inv(m1);
+    print_tuple(m_tup_mult(m1, t1)); 
+
+/******************************************************/
+    printf("\n\n--Test 2. Scaling--\n");
+    matrix_t* m3 = m_scale(-1.0, 1.0, 1.0);
+    tuple_t t3 = point(2, 3, 4);
+    print_tuple(m_tup_mult(m3, t3)); 
+
+/******************************************************/
+    printf("\n\n--Test 3. Rotation--\n");
+    tuple_t t4 = point(0.0, 1.0, 0.0);
+
+    matrix_t* m4 = m_rotz(PI / 4);
+    matrix_t* m5 = m_rotz(PI / 2);
+
+    print_tuplef(m_tup_mult(m4, t4));
+    print_tuplef(m_tup_mult(m5, t4));
+
+/******************************************************/
+    printf("\n\n--Test 4. Shearing--\n");
+    matrix_t* m6 = m_skew(1.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    tuple_t t5 = point(2.0, 3.0, 4.0);
+    print_tuple(m_tup_mult(m6, t5));
+    printf("\n");
+
+    m6 = m_skew(0.0, 1.0, 0.0, 0.0, 0.0, 0.0);
+    print_tuple(m_tup_mult(m6, t5));
+    printf("\n");
+
+    m6 = m_skew(0.0, 0.0, 1.0, 0.0, 0.0, 0.0);
+    print_tuple(m_tup_mult(m6, t5));
+    printf("\n");
+
+    m6 = m_skew(0.0, 0.0, 0.0, 1.0, 0.0, 0.0);
+    print_tuple(m_tup_mult(m6, t5));
+    printf("\n");
+
+    m6 = m_skew(0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
+    print_tuple(m_tup_mult(m6, t5));
+    printf("\n");
+
+    m6 = m_skew(0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
+    print_tuple(m_tup_mult(m6, t5));
+
+/******************************************************/
+    printf("\n\n--Test 5. Chaining--\n");
+    tuple_t t6 = point(1.0, 0.0, 1.0);
+    matrix_t* a = m_rotx(PI / 2);
+    matrix_t* b = m_scale(5.0, 5.0, 5.0);
+    matrix_t* c = m_move(10.0, 5.0, 7.0);
+
+    // tuple_t t7 = m_tup_mult(a, t6);
+    // print_tuple(t7);
+    // tuple_t t8 = m_tup_mult(b, t7);
+    // print_tuple(t8);
+    // tuple_t t9 = m_tup_mult(c, t8);
+    // print_tuple(t9);
+    
+    print_tuple(m_tup_mult(c, m_tup_mult(b, m_tup_mult(a, t6))));
+}
+
+int main(void) {
+    ray_t r = ray(0.0, 0.0, -5.0);
+    sphere_t s = sphere(0);
+    tvals_t xs = r_intersect(s, r);
+
+    // hit_t i1 = r_hit(1.0, s); 
+    // hit_t i2 = r_hit(2.0, s); 
+    // tvals_t xs = r_tvals(i1, i2);
+
+    printf("%d\n", xs.count);
+    printf("%.1f\n", xs.point[0]);
+    printf("%.1f\n", xs.point[1]);
+}

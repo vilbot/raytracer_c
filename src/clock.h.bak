@@ -1,0 +1,18 @@
+#ifndef CLOCK_DIGITS_H
+#define CLOCK_DIGITS_H
+
+#include "tuple.h"
+
+// Forward declarations
+extern int digit_0[7][5];
+extern int digit_1[7][5];
+// ... etc for all digits
+extern int digit_colon[7][5];
+extern int (*digits[10])[5];
+
+// Function declarations
+void draw_digit(canvas_t* canvas, int digit_num, int start_x, int start_y, int scale, color_t color);
+void draw_colon(canvas_t* canvas, int start_x, int start_y, int scale, color_t color);
+void draw_time(canvas_t* canvas, int hours, int minutes, int start_x, int start_y, int scale, color_t color);
+
+#endif

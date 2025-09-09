@@ -1,0 +1,37 @@
+#include "tuple.h"
+#include "ch6.c"
+
+canvas_t* create_canvas(int width, int height);
+void print_ppm(canvas_t *cnvs);
+
+int main(void) {
+    // chapter_6_tests();
+}
+
+canvas_t* create_canvas(int width, int height) {
+    canvas_t* cnvs = canvas(width, height);
+    if(error_canvas(cnvs)) {
+        fprintf(stderr, "Error: Canvas could not be created\n");
+        return cnvs;
+    }
+    return cnvs;
+}
+
+void print_ppm(canvas_t* cnvs) {
+    fprintf(stderr, "print_ppm started\n");
+    char* ppm = canvas_to_ppm(cnvs);
+    fprintf(stderr, "canvas_to_ppm returned: %p\n", ppm);
+    
+    if (ppm == NULL) {
+        fprintf(stderr, "canvas_to_ppm returned NULL\n");
+        return;
+    }
+    if(error_ppm(ppm)) {
+        fprintf(stderr, "error_ppm check failed\n");
+        return;
+    }
+    fprintf(stderr, "About to printf, string length: %zu\n", strlen(ppm));
+    printf("%s\n", ppm);
+    fprintf(stderr, "printf completed\n");
+    free(ppm);
+}

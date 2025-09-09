@@ -1,0 +1,191 @@
+#include "clock.h"
+// Clock digit patterns - 7 rows x 5 columns each
+// 1 = pixel on, 0 = pixel off
+
+// Digit 0
+int digit_0[7][5] = {
+    {1, 1, 1, 1, 1},
+    {1, 0, 0, 0, 1},
+    {1, 0, 0, 0, 1},
+    {1, 0, 0, 0, 1},
+    {1, 0, 0, 0, 1},
+    {1, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1}
+};
+
+// Digit 1
+int digit_1[7][5] = {
+    {0, 0, 1, 0, 0},
+    {0, 1, 1, 0, 0},
+    {0, 0, 1, 0, 0},
+    {0, 0, 1, 0, 0},
+    {0, 0, 1, 0, 0},
+    {0, 0, 1, 0, 0},
+    {1, 1, 1, 1, 1}
+};
+
+// Digit 2
+int digit_2[7][5] = {
+    {1, 1, 1, 1, 1},
+    {0, 0, 0, 0, 1},
+    {0, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1},
+    {1, 0, 0, 0, 0},
+    {1, 0, 0, 0, 0},
+    {1, 1, 1, 1, 1}
+};
+
+// Digit 3
+int digit_3[7][5] = {
+    {1, 1, 1, 1, 1},
+    {0, 0, 0, 0, 1},
+    {0, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1},
+    {0, 0, 0, 0, 1},
+    {0, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1}
+};
+
+// Digit 4
+int digit_4[7][5] = {
+    {1, 0, 0, 0, 1},
+    {1, 0, 0, 0, 1},
+    {1, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1},
+    {0, 0, 0, 0, 1},
+    {0, 0, 0, 0, 1},
+    {0, 0, 0, 0, 1}
+};
+
+// Digit 5
+int digit_5[7][5] = {
+    {1, 1, 1, 1, 1},
+    {1, 0, 0, 0, 0},
+    {1, 0, 0, 0, 0},
+    {1, 1, 1, 1, 1},
+    {0, 0, 0, 0, 1},
+    {0, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1}
+};
+
+// Digit 6
+int digit_6[7][5] = {
+    {1, 1, 1, 1, 1},
+    {1, 0, 0, 0, 0},
+    {1, 0, 0, 0, 0},
+    {1, 1, 1, 1, 1},
+    {1, 0, 0, 0, 1},
+    {1, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1}
+};
+
+// Digit 7
+int digit_7[7][5] = {
+    {1, 1, 1, 1, 1},
+    {0, 0, 0, 0, 1},
+    {0, 0, 0, 0, 1},
+    {0, 0, 0, 1, 0},
+    {0, 0, 1, 0, 0},
+    {0, 1, 0, 0, 0},
+    {1, 0, 0, 0, 0}
+};
+
+// Digit 8
+int digit_8[7][5] = {
+    {1, 1, 1, 1, 1},
+    {1, 0, 0, 0, 1},
+    {1, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1},
+    {1, 0, 0, 0, 1},
+    {1, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1}
+};
+
+// Digit 9
+int digit_9[7][5] = {
+    {1, 1, 1, 1, 1},
+    {1, 0, 0, 0, 1},
+    {1, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1},
+    {0, 0, 0, 0, 1},
+    {0, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1}
+};
+
+// Colon (:) for time separator
+int digit_colon[7][5] = {
+    {0, 0, 0, 0, 0},
+    {0, 0, 1, 0, 0},
+    {0, 0, 1, 0, 0},
+    {0, 0, 0, 0, 0},
+    {0, 0, 1, 0, 0},
+    {0, 0, 1, 0, 0},
+    {0, 0, 0, 0, 0}
+};
+
+// Array of pointers to access digits by index
+int (*digits[10])[5] = {
+    digit_0, digit_1, digit_2, digit_3, digit_4,
+    digit_5, digit_6, digit_7, digit_8, digit_9
+};
+
+// Function to draw a digit at position (start_x, start_y) with given scale
+void draw_digit(canvas_t* canvas, int digit_num, int start_x, int start_y, int scale, color_t color) {
+    if (digit_num < 0 || digit_num > 9) return;
+    
+    for (int row = 0; row < 7; row++) {
+        for (int col = 0; col < 5; col++) {
+            if (digits[digit_num][row][col] == 1) {
+                // Draw a scaled pixel block
+                for (int sy = 0; sy < scale; sy++) {
+                    for (int sx = 0; sx < scale; sx++) {
+                        int x = start_x + (col * scale) + sx;
+                        int y = start_y + (row * scale) + sy;
+                        write_pixel(canvas, x, y, color);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Function to draw a colon at position
+void draw_colon(canvas_t* canvas, int start_x, int start_y, int scale, color_t color) {
+    for (int row = 0; row < 7; row++) {
+        for (int col = 0; col < 5; col++) {
+            if (digit_colon[row][col] == 1) {
+                for (int sy = 0; sy < scale; sy++) {
+                    for (int sx = 0; sx < scale; sx++) {
+                        int x = start_x + (col * scale) + sx;
+                        int y = start_y + (row * scale) + sy;
+                        write_pixel(canvas, x, y, color);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Function to draw time string (e.g., "12:34" or "3:45")
+void draw_time(canvas_t* canvas, int hours, int minutes, int start_x, int start_y, int scale, color_t color) {
+    int current_x = start_x;
+    int digit_width = 5 * scale;
+    int spacing = scale; // Space between digits
+    
+    // Draw hours
+    if (hours >= 10) {
+        draw_digit(canvas, hours / 10, current_x, start_y, scale, color);
+        current_x += digit_width + spacing;
+    }
+    draw_digit(canvas, hours % 10, current_x, start_y, scale, color);
+    current_x += digit_width + spacing;
+    
+    // Draw colon
+    draw_colon(canvas, current_x, start_y, scale, color);
+    current_x += digit_width + spacing;
+    
+    // Draw minutes
+    draw_digit(canvas, minutes / 10, current_x, start_y, scale, color);
+    current_x += digit_width + spacing;
+    draw_digit(canvas, minutes % 10, current_x, start_y, scale, color);
+}
